@@ -39,12 +39,14 @@ function build(S, Z, opts = {}) {
 <link rel="stylesheet" href="${up}assets/site.css?v=${V}">${look ? `<style>${look}</style>` : ''}</head>
 <body style="--colour:${e(c.colour || '#fbf8f1')};--ink:${e(c.ink)}" ${cloth(c)}${C.drift !== undefined && C.drift !== 1 ? ` data-drift="${+C.drift}"` : ''}>
 <canvas id="paper" aria-hidden="true"></canvas>
-<nav id="nav"><a class="home" href="${up || './'}" data-colour="" data-ink="#1b1714">${e(first)}<i> ${e(rest.join(' '))}</i></a><span><a href="${up}exhibitions/"${path.startsWith('exhibitions') || (w && EX.includes(w)) ? ' aria-current="true"' : ''}>${e(M.exhibitions)}</a><a href="${up}${PH.slug}/" ${cloth(PH)}${cur === PH.slug ? ' aria-current="true"' : ''}>${e(M.photography)}</a><a href="${up}${AB.slug}/" ${cloth(AB)}${w === AB ? ' aria-current="true"' : ''}>${e(M.about)}</a></span></nav>
+<nav id="nav">${path.startsWith('exhibitions') ? corner(up) : ''}<a class="home${path.startsWith('exhibitions') ? ' wide' : ''}" href="${up || './'}" data-colour="" data-ink="#1b1714">${e(first)}<i> ${e(rest.join(' '))}</i></a><span${path.startsWith('exhibitions') ? ' class="wide"' : ''}><a href="${up}exhibitions/"${path.startsWith('exhibitions') || (w && EX.includes(w)) ? ' aria-current="true"' : ''}>${e(M.exhibitions)}</a><a href="${up}${PH.slug}/" ${cloth(PH)}${cur === PH.slug ? ' aria-current="true"' : ''}>${e(M.photography)}</a><a href="${up}${AB.slug}/" ${cloth(AB)}${w === AB ? ' aria-current="true"' : ''}>${e(M.about)}</a></span></nav>
 ${main}
 ${menu(up, cur)}
 <dialog id="look" aria-label="Picture"><img alt=""><p></p><button data-step="-1" aria-label="Previous picture">Previous</button><button data-step="1" aria-label="Next picture">Next</button><button class="x" data-close>${e(M.close)}</button></dialog>
 <script src="${up}assets/paper.js?v=${V}"></script><script src="${up}assets/garnish.js?v=${V}"></script><script src="${up}assets/site.js?v=${V}"></script></body></html>`;
   }
+  // on a phone the exhibitions page has one small menu in the corner instead of the row of labels
+  function corner(up) { return `<div class="corner"><button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="drop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="drop" hidden><a href="${up}" data-colour="" data-ink="#1b1714">${e(first)}</a><a href="${up}exhibitions/" aria-current="true">${e(M.exhibitions)}</a><a href="${up}${PH.slug}/" ${cloth(PH)}>${e(M.photography)}</a><a href="${up}${AB.slug}/" ${cloth(AB)}>${e(M.about)}</a><button data-do="index">${e(M.index)}</button><button data-do="fresh">${e(M.fresh)}</button></div></div>`; }
   const pos = t => `--x:${t[0]};--y:${t[1]};--w:${t[2]};--r:${t[3] || 0}deg;z-index:${t[4] || 2}`, english = w => soft(w.title2 || w.title);
 
   // ---- the opening: her name and three ways in
@@ -88,7 +90,7 @@ ${next}`; c = { ...w, colour: '', ink: '#1b1714' } }
     else {
       const face = about && w.images.length ? pic(w.images[0]) : null, thing = face ? `<img class="cut" src="../assets/img/${file(w.images[0])}" alt="${e(w.objectAlt)}" width="${face[0]}" height="${face[1]}" draggable="false">` : obj(w.object, w.objectAlt, '../', false);
       const title = `<h1><span class="script" style="--fs:${fs.toFixed(2)};--fm:${fit(script, 80, 60, 12).toFixed(2)}">${e(script)}</span>${w.title2 ? `<span class="sub">${e(soft(w.title2))}</span>` : ''}${y ? `<span class="when">${y}</span>` : ''}</h1>`;
-      main = `<main id="main" class="work first g-${w.garnish || 'plain'} l-${w.layout || 'rows'}${about ? ' about' : ''}${t ? '' : ' notext'}" data-garnish="${e(w.garnish)}"><section class="hero s-${scene} o-${e(about ? 'mirrorphoto' : w.object)}"${E(about ? 'name' : 'title')}><div class="thing served" style="--ar:${ar(w.object).toFixed(4)}"${E('object')}>${thing}</div>${title}</section>
+      main = `<main id="main" class="work first g-${w.garnish || 'plain'} l-${w.layout || 'rows'}${about ? ' about' : ''}${t ? '' : ' notext'}" data-garnish="${e(w.garnish)}"><section class="hero s-${scene} o-${e(about ? 'mirrorphoto' : w.object)}"${E(about ? 'name' : 'title')}><div class="thing served" style="--ar:${ar(w.object).toFixed(4)}"${E('object')}>${thing}</div>${title}${about ? `<p class="lead">${S.front.lead.map(e).join('<br>')}</p>` : ''}</section>
 <section class="words"><div class="info">${w.date ? `<p class=date${E('date')}>${e(w.date)}</p>` : ''}${meta ? `<ul class=tags${E('tags')}>${meta}</ul>` : ''}</div><div class="body">${t}</div></section>${films}<section class="prints">${rows(w)}</section>
 ${next}`;
     }

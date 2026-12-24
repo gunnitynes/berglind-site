@@ -41,7 +41,8 @@ async function firstCourse(){ const m=$('#main'),t=$('.served .cut',m),p=spot(t)
 addEventListener('popstate',()=>go(location.href,null,true));
 document.addEventListener('click',e=>{
   const t=e.target, a=t.closest('a[href]');
-  if(t.closest('#openmenu'))return openMenu(''); if(t.closest('#fresh'))return fresh();
+  const burger=t.closest('#burger'),drop=$('#drop'); if(drop&&(burger||!drop.hidden)){ drop.hidden=!burger||!drop.hidden; $('#burger').setAttribute('aria-expanded',!drop.hidden); if(burger)return }
+  if(t.closest('#openmenu,[data-do=index]'))return openMenu(''); if(t.closest('#fresh,[data-do=fresh]'))return fresh();
   const ing=t.closest('[data-ingredient]'); if(ing)return openMenu(ing.dataset.ingredient);
   const tag=t.closest('[data-tag]'); if(tag)return filter(tag.dataset.tag);
   if(t.closest('[data-close]')||t.id==='menu')return t.closest('dialog').close();
@@ -57,7 +58,7 @@ function openMenu(tag){ filter(tag); const m=$('#menu'); m.showModal(); m.scroll
 
 /* ---------- a closer look ---------- */
 let shown=[],n=0; function look(s){ n=(n+s+shown.length)%shown.length; const i=$('#look img'); i.src=shown[n].href; i.alt=$('img',shown[n]).alt; $('#look p').textContent=(shown[n].dataset.caption?shown[n].dataset.caption+'   ':'')+`${n+1} / ${shown.length}` }
-addEventListener('keydown',e=>{ if($('#look').open){ if(e.key==='ArrowRight')look(1); if(e.key==='ArrowLeft')look(-1) } });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drop')&&!$('#drop').hidden)$('#burger').click(); if($('#look').open){ if(e.key==='ArrowRight')look(1); if(e.key==='ArrowLeft')look(-1) } });
 let sx=null; $('#look').addEventListener('pointerdown',e=>sx=e.clientX); $('#look').addEventListener('pointerup',e=>{ if(sx!==null&&Math.abs(e.clientX-sx)>50)look(e.clientX<sx?1:-1); sx=null });
 
 /* ---------- the table: everything lies in its own wet paint, and paints when you drag it ---------- */
@@ -78,7 +79,8 @@ const at=(t,k)=>parseFloat(t.style.getPropertyValue(k))||0, put=(t,x,y)=>{t.styl
 let armed=false,wait=0,press=null;
 // with a finger the first tap picks a work up: it can now be moved any way, at once. The second tap opens it
 let picked=null,before=null,byFinger=false,pile=[]; const ontop=t=>{ pile=[t,...pile.filter(o=>o!==t)].slice(0,12); pile.forEach((o,i)=>{o.dataset.z??=o.style.zIndex;o.style.zIndex=18-i}) }; // what was moved last lies on top
- const pick=t=>{ if(t===picked)return; picked&&picked.classList.remove('picked'); picked=t; if(t){ontop(t);t.classList.add('picked');named(t);hint(null)} }; const fits=()=>$('.opening')&&document.documentElement.scrollHeight<=innerHeight+90;
+ const pick=t=>{ if(t===picked)return; picked&&picked.classList.remove('picked'); picked=t; if(t){ontop(t);t.classList.add('picked');named(t);hint(null);dragme(t)} };
+function dragme(t){ try{ if(localStorage.dragged)return; localStorage.dragged=1 }catch{ if(dragme.done)return; dragme.done=1 } if(moved)return; const d=document.createElement('span'); d.className='dragme'; d.textContent='Drag me'; t.append(d); const off=()=>{d.classList.add('gone');setTimeout(()=>d.remove(),400);removeEventListener('pointermove',mv)},mv=()=>{if(moved)off()}; addEventListener('pointermove',mv); setTimeout(off,5000) } const fits=()=>$('.opening')&&document.documentElement.scrollHeight<=innerHeight+90;
 const arm=()=>{ clearTimeout(wait); armed=true; hint(null); if(held)held.t.classList.add('held') };
 document.addEventListener('pointerdown',e=>{ moved=false; if(e.button||!e.isPrimary)return; const soft=e.pointerType==='touch',t=e.target.closest('.table .thing'); clearTimeout(wait); armed=!soft; press=null; byFinger=soft; before=picked; if(soft&&picked&&t!==picked&&!e.target.closest('.tip'))pick(null);
   if(soft){ played=performance.now(); if(!e.target.closest('.show,.opening,.work .hero')||e.target.closest('button,#nav'))return; press=[e.clientX,e.clientY]; if(t&&t===picked)armed=true; else wait=setTimeout(arm,230) }
@@ -116,7 +118,7 @@ let floats=[],floating=0,ft=0; function drift(){ cancelAnimationFrame(floating);
    floating=requestAnimationFrame(f) }; floating=requestAnimationFrame(f) }
 
 /* ---------- on a phone ---------- */
-const finger=!matchMedia('(hover:hover)').matches; let played=0,tilting=false,flat=null,breath=0,ghost=0,tipped=false;
+const finger=!matchMedia('(hover:hover)').matches; let played=0,tilting=false,flat=null,ghost=0,tipped=false;
 // the name of a work shows while you touch it, and otherwise on the one nearest the middle of the screen
 let tag=null,tagged=0; function named(t,own=1){ if(own)tagged=performance.now(); if(t===tag)return; tag&&tag.classList.remove('named'); tag=t; if(!t)return; const p=$('.plate',t); if(p){p.style.setProperty('--in','0px');const q=p.getBoundingClientRect(),W=document.documentElement.clientWidth;p.style.setProperty('--in',Math.round(Math.max(0,10-q.left)-Math.max(0,q.right-W+10))+'px')} t.classList.add('named') }
 if(finger)setInterval(()=>{ if(!$('.show')||busy||held||picked||performance.now()-tagged<1600||document.hidden)return; let best=null,low=innerHeight*.3; for(const t of $$('.show .thing')){const[x,y]=mid($('.cut',t)),d=Math.hypot((x-innerWidth/2)*.9,y-scrollY-innerHeight*.5);if(d<low&&x>innerWidth*.14&&x<innerWidth*.86){low=d;best=t}} named(best,0) },450);
@@ -128,9 +130,9 @@ const nod=e=>{ if(e.beta===null)return; const a=screen.orientation?screen.orient
   const f=v=>Math.sign(v)*Math.min(26,Math.max(0,Math.abs(v)-3.5))*.034,g=[f(x-flat[0]),f(y-flat[1])]; grav=$('.show')&&!busy&&(g[0]||g[1])?g:null; if(grav&&!going){going=performance.now();requestAnimationFrame(glide)} };
 async function tilt(b){ if(tilting){tilting=false;grav=flat=null;removeEventListener('deviceorientation',nod)} else { try{ if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw 0 }catch{ hint('This phone does not let the page feel how it is tilted.');return } tilting=true;flat=null;addEventListener('deviceorientation',nod);hint('Tilt the phone and the works slide.') } b.setAttribute('aria-pressed',tilting) }
 // nobody is touching: a finger of its own goes over the title now and then, and everything there answers it
-function stray(){ cancelAnimationFrame(ghost); clearInterval(breath); if(!finger||calm)return; const m=$('#main');
-  if($('.opening')){ m.style.touchAction=fits()?'pinch-zoom':''; let i=0; const T=$$('.opening a.thing'); breath=setInterval(()=>{ if(busy||press||document.hidden||performance.now()-played<5000)return; point(T[i++%T.length],true); setTimeout(()=>{if(!press&&!busy)point(null)},2100) },4600) }
-  if($('.show')){ const p=$('.tools p'),row=$('.tools'); if(window.DeviceOrientationEvent&&row&&!$('#tilt')){const b=document.createElement('button');b.id='tilt';b.textContent='Tilt';b.setAttribute('aria-pressed',tilting);b.onclick=()=>tilt(b);row.append(b)} if(p&&!tipped&&!$('.tip')){tipped=true;setTimeout(()=>{if($('.show')&&!armed)hint(p.textContent)},2400)} }
+function stray(){ cancelAnimationFrame(ghost); if(!finger||calm)return; const m=$('#main');
+  if($('.opening')){ m.style.touchAction=fits()?'pinch-zoom':'' }
+  if($('.show')){ const p=$('.tools p'),row=innerWidth<=700&&$('#nav .corner')||$('.tools'); if(window.DeviceOrientationEvent&&row&&!$('#tilt')){const b=document.createElement('button');b.id='tilt';if(row.matches('.corner')){b.setAttribute('aria-label','Tilt');b.innerHTML='<svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="7" width="10" height="18" rx="2" transform="rotate(24 16 16)"/><path d="M4.5 13.5a12 12 0 0 1 5-7.4M27.500 18.500a12 12 0 0 1-5 7.400"/></svg>'}else b.textContent='Tilt';b.setAttribute('aria-pressed',tilting);b.onclick=()=>tilt(b);row.matches('.corner')?row.prepend(b):row.append(b)} if(p&&!tipped&&!$('.tip')){tipped=true;setTimeout(()=>{if($('.show')&&!armed)hint(p.textContent)},2400)} }
   if(sheet&&sheet.m===m){ const k=sheet,s0=performance.now()+2600; let n=0; const w=k.w/k.d,h=k.h/k.d,f=now=>{ if(sheet!==k||busy||!m.isConnected||n>2)return; const t=(now-s0-n*11000)/3800; if(t>1){n++} else if(t>0&&!press&&performance.now()-played>4000&&scrollY<innerHeight*.5){ const y=k.y+h*(.5+.36*Math.sin(t*9+n*2))-scrollY,x=k.x+w*(n%2?1-t:t); dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,pointerId:900+n,pointerType:'touch'})) } ghost=requestAnimationFrame(f) }; ghost=requestAnimationFrame(f) } }
 
 /* ---------- set the page ---------- */
@@ -164,10 +166,10 @@ function letter(){ const W=document.documentElement.clientWidth,H=innerHeight,ph
   if($('.opening')&&says!=='BERGLIND ERNA TRYGGVADÓTTIR'){ const ws=says.split(' '); let best=null;
     for(let n=1;n<=Math.min(ph?5:3,ws.length);n++){ const goal=wide(says)/n,lines=['']; for(const w of ws){const l=lines[lines.length-1]; if(l&&lines.length<n&&wide(l)+wide(w)/2>goal)lines.push(w); else lines[lines.length-1]=l?l+' '+w:w}
       const t=Math.min(W*(ph?.215:.125),H*(ph?.108:.205),H*(ph?.5:.46)/(lines.length*1.44),full/Math.max(...lines.map(l=>wide(l)))); if(!best||t>best.t*1.04)best={t,lines} }
-    const{t,lines}=best; brush(lines.map((l,i)=>[l,m,(ph?92:Math.max(84,H*.112))+i*t*1.44,wide(l)*t*.98,t,RUN[i%3]]),1200,.116,'far') }
-  else if($('.opening')){ if(ph){const t=Math.min(W*.215,H*.108),p=t*1.34,y=92;brush([['BERGLIND',m,y,full,t,RUN[0]],['ERNA',W*.26,y+p,W*.69,t,RUN[1]],['TRYGGVA',m,y+2*p,full,t,RUN[2],0,.5],['DÓTTIR',W*.17,y+3*p,W*.78,t,RUN[2],.5,1]],1150,.115,'far')}
+    const{t,lines}=best; brush(lines.map((l,i)=>[l,m,(ph?56:Math.max(84,H*.112))+i*t*1.44,wide(l)*t*.98,t,RUN[i%3]]),1200,.116,'far') }
+  else if($('.opening')){ if(ph){const t=Math.min(W*.215,H*.108),p=t*1.34,y=56;brush([['BERGLIND',m,y,full,t,RUN[0]],['ERNA',W*.26,y+p,W*.69,t,RUN[1]],['TRYGGVA',m,y+2*p,full,t,RUN[2],0,.5],['DÓTTIR',W*.17,y+3*p,W*.78,t,RUN[2],.5,1]],1150,.115,'far')}
     else{const t=Math.min(W*.125,H*.205),y=Math.max(84,H*.112);brush([['BERGLIND',m,y,full*.595,t,RUN[0]],['ERNA',m+full*.665,y,full*.335,t,RUN[1]],['TRYGGVADÓTTIR',m,y+t*1.47,full,t*.92,RUN[2]]],1250,.118,'far')} }
-  else { const run=[...RUN[2]].reverse(),y=ph?88:W*.028+72,room=ph?full:W*.56,ws=says.split(' '); let two=null; if(wide(says)>15&&ws.length>1){let cut=1,low=1e9;for(let i=1;i<ws.length;i++){const d=Math.abs(wide(ws.slice(0,i).join(' '))-wide(ws.slice(i).join(' ')));if(d<low){low=d;cut=i}}two=[ws.slice(0,cut).join(' '),ws.slice(cut).join(' ')]}
+  else { const run=[...RUN[2]].reverse(),y=ph?72:W*.028+72,room=ph?full:W*.56,ws=says.split(' '); let two=null; if(wide(says)>15&&ws.length>1){let cut=1,low=1e9;for(let i=1;i<ws.length;i++){const d=Math.abs(wide(ws.slice(0,i).join(' '))-wide(ws.slice(i).join(' ')));if(d<low){low=d;cut=i}}two=[ws.slice(0,cut).join(' '),ws.slice(cut).join(' ')]}
     const lines=two||[says],t=Math.min((ph?W*.15:W*.082)*(two?.58:1),room/Math.max(...lines.map(l=>wide(l)))*1.45); brush(lines.map((l,i)=>[l,m,y+i*t*1.42,Math.min(room,wide(l)*t*.89),t,run]),950,ph?.105:.094,ph?null:'near') } }
 /* ---------- titles of the works: a poster in bare paper. The letters are masked off, the wash flows round them, and the thing itself lies on top ---------- */
 let sheet=null; const cx=document.createElement('canvas').getContext('2d'),FACE='"League Gothic"',faceReady=Promise.race([document.fonts.load('40px '+FACE,'AÐÞ').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
@@ -188,7 +190,7 @@ function title(m,colour,dark){ sheet=P.words=null; const h=$('.hero h1',m),s=h&&
   const st=10,lo=document.createElement('canvas'),lg=lo.getContext('2d',{willReadFrequently:true}); lo.width=Math.ceil((T.w+2*pad)/st);lo.height=Math.ceil((T.h+2*pad)/st);paint(lg,1/st); const D=lg.getImageData(0,0,lo.width,lo.height).data,P0=[]; for(let i=0;i<lo.width*lo.height;i++)if(D[i*4]>110)P0.push([(i%lo.width)*st+x0-pad,(i/lo.width|0)*st+y0-pad]);
   let pos=[vw/2,H/2],low=9; for(const z of wide?[1]:[1,.92,.84]){ const a=w0*z/2,b=a/ar; for(let X=wide?a:mx+a*.92;X<=(wide?a:vw-mx-a*.92)+1;X+=vw/36)for(let Y=top+b*.86;Y<=H-(ph?foot-8:30)-b;Y+=H/36){ let n=0; for(const[x,y]of P0){const u=(x-X)/a,v=(y-Y)/b;if(wide?Math.abs(u)<1&&Math.abs(v)<.9:u*u+v*v<.86)n++} const v=n/P0.length,cost=Math.abs(v-.07)*3+(1-z)*.8+.32*Math.abs(X-vw*.6)/vw+.38*Math.abs(Y-(top+room*(ph?.62:.54)))/H; if(cost<low){low=cost;pos=[X,Y];w=w0*z} } }
   const o=$('.hero',m).getBoundingClientRect(),mt=m.getBoundingClientRect(); sv.style.setProperty('--ox',pos[0]-o.left+'px');sv.style.setProperty('--oy',pos[1]-(o.top-mt.top)+'px');sv.style.setProperty('--ow',w+'px');
-  P.sign(c,x0-pad,y0-pad,T.w+2*pad,T.h+2*pad);
+  $('.hero',m).style.setProperty('--ly',y0+T.h+(ph?16:20)-(o.top-mt.top)+'px'); P.sign(c,x0-pad,y0-pad,T.w+2*pad,T.h+2*pad);
   const far=c=>{const q=[1,3,5].map(i=>parseInt(c.substr(i,2),16)),k=[1,3,5].map(i=>parseInt((colour||'#ffffff').substr(i,2),16));return Math.hypot(...q.map((v,i)=>v-k[i]))};
   P.words={c,x:x0-pad,y:y0-pad,w:T.w+2*pad,h:T.h+2*pad}; // for the effects, which keep off the letters
   sheet={m,g,d,x:x0-pad,y:y0-pad,r:Math.min(30,Math.max(9,T.R.reduce((s,r)=>s+r.s,0)/T.R.length*.085)),w:c.width,h:c.height,col:[...RUN[0],...RUN[1]].filter(c=>far(c)>95)} }
