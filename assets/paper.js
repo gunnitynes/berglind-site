@@ -1,11 +1,11 @@
 /* Watercolour paper. Pigment is really wet: it spreads, gathers at its edges and dries.
    One simulation covers the whole page, so paint scrolls with the things lying on it. */
 (() => {
-const cv=document.getElementById('paper'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('paper'), still=matchMedia('(prefers-reduced-motion: reduce)').matches, framed=window!==window.top, calm=still&&(framed||(()=>{try{return localStorage.motion!=='on'}catch{return true}})()); document.documentElement.classList.toggle('calm',calm);
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false}); const fl=gl&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255), K=h=>hex(h).map(v=>-Math.log(Math.max(.035,v)));
 const PAPER={c:null,b:0}; let bare=null,coming,glass=null,look=[0,0],name={a:0,go:0,r:[0,0,1,1]},pools=[],A=PAPER,B=null,flood=null,vw=innerWidth,vh=innerHeight,dpr=1,q=[],wet=0;
-const api=window.Paper={ok:!!gl,calm,
+const api=window.Paper={ok:!!gl,calm,ask:calm&&!framed,
  // colour floods the sheet from a point on the screen; no colour = clean water
  // kind: 0 blooms from a point, 1 runs down in streams, 2 rises like a tide, 3 a blot on folded paper
  flood(color,x,y,ms=1150,r0=0,kind=0,each=null,band=null,to=null){ // to: how far down the next page will stand, so that its wash lies still when the page lands
@@ -74,5 +74,6 @@ function show(t){ let kf=-1; if(flood){const x=Math.min(1,(t-flood.t0)/flood.ms)
 let on=false;function wake(){if(!on){on=true;requestAnimationFrame(loop)}}
 let lt=0;function loop(t){on=false; const n=Math.min(6,Math.max(1,(t-lt)/16.7));lt=t; let grow=false; if(name.a!==name.go){const v=(name.go?.03:.035)*n;name.a=calm?name.go:name.go?Math.min(1,name.a+v):Math.max(0,name.a-v);grow=true} for(const p of pools){const g=p.go*(p.R||p.at()[2]),v=(g-p.r)*(calm?1:1-Math.pow(p.go?.90:.84,n));p.r+=v;if(Math.abs(v)>.05||p.go)grow=true} pools=pools.filter(p=>p.go||p.r>2); step(); if(q.length>24)step();if(wet>120)step();show(t);if(flood||wet>0||q.length||grow)wake()}
 api.resize=()=>{size();alloc();wake()}; api.dry=()=>{while(q.length||wet>0)step();show(performance.now())};
-addEventListener('scroll',wake,{passive:true});cv.addEventListener('webglcontextlost',()=>cv.remove());size();alloc();wake();
+addEventListener('scroll',wake,{passive:true});// a phone takes the paint away from a page that lies in the background: start it afresh when it is looked at again
+cv.addEventListener('webglcontextlost',()=>{ if(framed)return cv.remove(); const back=()=>document.hidden||location.reload(); document.hidden?document.addEventListener('visibilitychange',back):cv.remove() });size();alloc();wake();
 })();

@@ -31,7 +31,7 @@ img{max-width:100%;height:auto;display:block}
 /* the exhibitions */
 .show{--start:calc(13.4vw + 78px);height:calc(var(--th) + var(--start));-webkit-user-select:none;user-select:none}@media(hover:hover){.show{cursor:crosshair}}
 .tools{position:absolute;right:4vw;top:calc(2.8vw + 72px);width:max(15rem,min(24vw,21rem));display:flex;flex-wrap:wrap;gap:.8rem .4rem;font-size:1rem;line-height:1.4;z-index:3}.tools p{width:100%}
-.tools button{color:#1b1714;background:#fffefb;padding:.32rem .75rem .4rem;box-shadow:0 1px 2px #1b171426,0 4px 12px #1b171414;transition:background .2s,color .2s}.tools button:hover{background:#1b1714;color:#fffefb}
+.tools button{color:#1b1714;background:#fffefb;padding:.32rem .75rem .4rem;box-shadow:0 1px 2px #1b171426,0 4px 12px #1b171414;transition:background .2s,color .2s}@media(hover:hover){.tools button:hover{background:#1b1714;color:#fffefb}}
 .table .home-again{transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 .thing{display:block;text-decoration:none;color:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .table .thing{position:absolute;left:calc(var(--x)*1vw);top:calc(var(--y)*1vw);width:calc(var(--w)*1vw);transform:translate(calc(var(--dx,0px) + var(--fx,0px)),calc(var(--dy,0px) + var(--fy,0px)));touch-action:pan-y pinch-zoom}
@@ -44,7 +44,7 @@ img{max-width:100%;height:auto;display:block}
 .show .thing{top:calc(var(--y)*1vw + var(--start))}
 
 /* the English title comes up under the mouse and is gone once you take hold of the work */
-.show .plate{position:absolute;left:50%;top:100%;translate:-50% 0;margin:.5rem 0 0;max-width:min(13rem,20vw);text-align:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.show .plate{position:absolute;left:50%;top:100%;translate:calc(-50% + var(--in,0px)) 0;margin:.5rem 0 0;max-width:min(13rem,20vw);text-align:center;opacity:0;pointer-events:none;transition:opacity .18s}
 @media(hover:hover){.show .thing:hover{z-index:20!important}.show .thing:hover .plate{opacity:1}}.show .thing:focus-visible .plate{opacity:1}.show .thing.hush .plate{opacity:0!important}.show .plate b{font-weight:400;text-wrap:balance}
 
 /* a work */
@@ -147,7 +147,15 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
  .row:has(.wide+.wide),.row:has(.print+.print+.print){display:grid}
  .facing{gap:4vw}#menu .card{padding:.9rem 5vw 3rem}#menu li a{gap:.9rem}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.calm *,.calm *:before,.calm *:after{animation:none!important;transition:none!important}
+/* fingers: sideways is play, up and down is scrolling */
+@media(hover:none){
+ .show,.work .hero{touch-action:pan-y pinch-zoom}.table a,.work .hero,.opening{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:#0000}.table a,.table img{-webkit-user-drag:none}
+ .show .thing .cut{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}.show .thing.held{z-index:20!important}.show .thing.held .cut{transform:scale(1.12)}
+ .show .thing.named{z-index:19!important}.show .thing.named .plate{opacity:1}.show .plate{max-width:44vw;padding:.3rem .65rem .42rem;margin-top:.35rem}
+}
+#tilt[aria-pressed=true]{background:#1b1714;color:#fffefb}
+.tip{position:fixed;z-index:60;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:88vw;background:#1b1714;color:#fffefb;padding:.7rem 1rem .8rem;font-size:1rem;line-height:1.35;text-align:center;text-wrap:balance;animation:settle .5s;transition:opacity .45s}.tip.gone{opacity:0;pointer-events:none}.tip button{display:block;margin:.55rem auto 0;background:#fffefb;color:#1b1714;padding:.35rem .9rem .45rem}
 
 /* the title is a poster in bare paper (site.js title()); what is left in the page itself is the caption under it */
 .work:not(.photo) .hero{display:block!important;height:100svh;min-height:0;padding:0!important}
