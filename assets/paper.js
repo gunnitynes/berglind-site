@@ -23,6 +23,9 @@ const api=window.Paper={ok:!!gl,calm,ask:calm&&!framed,
  glance(x,y){ if(bare&&bare.g){look=[x,y];wake()} },
  poolSize:()=>pools.length?pools[pools.length-1].r:0, get wet(){return !!(gl&&fl)},
  set(color,bottom){ land(); pools=[]; A={c:color||null,b:color?bottom:0}; B=null; flood=null; alloc(); wake() },
+ get tall(){return vh},
+ // the page got longer or shorter: the wash ends somewhere else, the paint stays
+ end(bottom){ if(A.c&&A.b<9e5&&Math.abs(A.b-bottom)>1){A.b=bottom;wake()} },
  paint(x,y,r,color,amt=.8,water=1){ if(gl&&fl){q.push([x,y,r,K(color),amt,water]);wake()} } };
 function land(){ if(coming===undefined||coming===bare)return; if(bare)gl.deleteTexture(bare.t); bare=coming; coming=undefined }
 if(!gl){cv.remove();return}
@@ -65,7 +68,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 let tx=[],sw=1,sh=1,px=3; const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 function mk(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[10241,9729],[10240,9729],[10242,33071],[10243,33071]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.texImage2D(gl.TEXTURE_2D,0,fl?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,fl?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{t,f}}
 function alloc(){ tx.forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}); const dh=Math.max(vh,document.documentElement.scrollHeight); px=Math.max(vw<700?1.5:2.4,dh/4096); sw=Math.ceil(vw/px); sh=Math.ceil(dh/px); tx=[mk(sw,sh),mk(sw,sh)]; wet=0; }
-function size(){vw=document.documentElement.clientWidth||innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5)*(vw*vh>2.2e6?.8:1);cv.width=innerWidth*dpr;cv.height=vh*dpr}
+function size(){vw=document.documentElement.clientWidth||innerWidth;/* the sheet is as tall as the screen without its toolbars; drawn any shorter it would be stretched, and all paint would sit too low */vh=cv.clientHeight||innerHeight;dpr=Math.min(devicePixelRatio||1,1.5)*(vw*vh>2.2e6?.8:1);cv.width=innerWidth*dpr;cv.height=vh*dpr}
 function step(){ const b=q.splice(0,20); if(b.length)wet=260; if(wet<=0)return; wet--; gl.useProgram(SIM.P); gl.bindFramebuffer(gl.FRAMEBUFFER,tx[1].f); gl.viewport(0,0,sw,sh); gl.bindTexture(gl.TEXTURE_2D,tx[0].t); gl.uniform2f(SIM.u('S'),sw,sh); gl.uniform1f(SIM.u('px'),px); gl.uniform1i(SIM.u('n'),b.length);
  if(b.length){gl.uniform4fv(SIM.u('sp'),new Float32Array(b.flatMap(s=>[s[0],s[1],s[2],s[4]])));gl.uniform4fv(SIM.u('sk'),new Float32Array(b.flatMap(s=>[...s[3],s[5]])))} tri(); tx.reverse(); }
 function show(t){ let kf=-1; if(flood){const x=Math.min(1,(t-flood.t0)/flood.ms);kf=.5-.5*Math.cos(Math.PI*x);kf=Math.max(0,kf)}
