@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Preview</title><meta name="robots" content="noindex">
+<script>
+// takes the place of the real page: same address, but made from what is in the editor
+const P = parent !== window && parent.PREVIEW; if (P) { const job = P.job(window); history.replaceState(null, '', job.url); document.open(); document.write(job.html); document.close() }
+</script>

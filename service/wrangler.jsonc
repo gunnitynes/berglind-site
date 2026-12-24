@@ -1,0 +1,16 @@
+{
+  // The sign-in service for the site's editor (a free Cloudflare Worker). See README.md.
+  "name": "berglind-admin",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "DOOR", "class_name": "Door" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Door"] }],
+  "vars": {
+    "REPO": "gunnitynes/berglind-site",
+    "BRANCH": "main",
+    "ORIGINS": "https://gunnitynes.github.io https://www.berglinderna.is https://berglinderna.is"
+  }
+  // secrets, set by setup.mjs: GITHUB_TOKEN, PEPPER, PASSWORD (a scrambled form of it, with an id)
+}

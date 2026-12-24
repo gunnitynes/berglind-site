@@ -1,0 +1,11 @@
+_*/
+.DS_Store
+node_modules/
+.wrangler/
+.dev.vars
+__pycache__/
+assets/melt.js
+assets/fonts/fraunces.woff2
+assets/fonts/josefin.woff2
+assets/fonts/pinyon.woff2
+assets/fonts/raleway.woff2

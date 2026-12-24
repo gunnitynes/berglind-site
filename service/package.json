@@ -1,0 +1,7 @@
+{
+  "name": "berglind-admin-service",
+  "private": true,
+  "type": "module",
+  "scripts": { "setup": "node setup.mjs", "test": "node test.mjs" },
+  "devDependencies": { "wrangler": "4.168.0" }
+}
