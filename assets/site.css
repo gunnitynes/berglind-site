@@ -32,7 +32,7 @@ img{max-width:100%;height:auto;display:block}
 .hang{display:contents}
 .show.folded .hang{display:block;position:fixed;inset:0;overflow:clip;pointer-events:none}
 .show.folded .thing{transform:none!important;translate:none!important}.show.folded .thing:hover .cut,.show.folded .cut{transform-origin:0 0;transition:none;transform:none;pointer-events:auto}.show.folded .twin{position:absolute;max-width:none}.show.folded .thing:focus-visible{outline:0}.show.folded .thing:focus-visible .cut{outline:2px solid #1b1714;outline-offset:6px}
-.show.folded{--start:calc(16.5svh + 13vw + 60px);height:calc(var(--th) + var(--start) + 17svh)}
+.show.folded{--start:calc(15svh + 9.5vw + 128px);height:calc(var(--th) + var(--start) + 20svh)}
 .tools button{white-space:nowrap}.show.folded .tools{left:0;right:0;top:1.15rem;width:max-content;max-width:max(13rem,calc(100vw - 44rem));margin:auto;justify-content:center;align-items:center;flex-wrap:nowrap;gap:.4rem}.show.folded .tools p{width:auto;margin-right:.6rem;font-size:.95rem;line-height:1.3;max-width:23rem}
 @media(max-width:1180px){.show.folded .tools p{display:none}}
 .show{--start:calc(13.4vw + 78px);height:calc(var(--th) + var(--start));-webkit-user-select:none;user-select:none}@media(hover:hover){.show{cursor:crosshair}}
