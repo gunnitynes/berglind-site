@@ -13,7 +13,7 @@ Open `/admin/`. Every word, picture, object, colour, effect and the arrangement 
 ## How it is made
 - `content/site.json` – all words, dates, tags, colours, objects and positions; `content/sizes.json` – sizes of the pictures
 - `assets/build.js` – turns the content into pages. The editor and `node tools/build.mjs` use the same code. Run the latter after changing anything in `assets/` or `admin/`, and pull first: the editor publishes to this repository too.
-- `assets/paper.js` – the watercolour (WebGL). `Paper.sign()` keeps the letters of a title as bare paper, or shows a photograph through them (About).
+- `assets/paper.js` – the watercolour (WebGL). `Paper.sign()` keeps the letters of a title as bare paper.
 - `assets/site.js` – behaviour: page changes, painted letters (`ABC`, `letter`), poster titles (`compose`, `title`; letters are never stretched), drifting and throwing the works.
 - `assets/garnish.js` – one effect per work: honey, chocolate, ants, steam …
 
