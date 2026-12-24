@@ -1,6 +1,6 @@
 /* Materials: each belongs to one work, and behaves like the thing it is. */
 (() => {
-const OBJ=new URL('obj/',document.currentScript.src).href, NS='http://www.w3.org/2000/svg', $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], calm=Paper.calm;
+const MORE=document.currentScript.src.replace('garnish.js','garnish-more.js'), OBJ=new URL('obj/',document.currentScript.src).href, NS='http://www.w3.org/2000/svg', $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], calm=Paper.calm;
 let undo=[]; const on=(t,e,f)=>{t.addEventListener(e,f,{passive:true});undo.push(()=>t.removeEventListener(e,f))};
 // a mouse or a finger over the page. first: it has just come down here, so do not draw a line from where it was last
 const moves=f=>{let id;on(window,'pointermove',e=>{const first=e.pointerId!==id;id=e.pointerId;f(e,first)});on(window,'pointerdown',e=>{if(e.pointerType==='touch'){id=e.pointerId;f(e,true)}})};
@@ -170,6 +170,8 @@ window.GARNISH={
    if(t-lt>190){lt=t;K.globalCompositeOperation='destination-out';K.globalAlpha=.035;K.fillRect(0,0,k.width,k.height);K.globalCompositeOperation='source-over'} g.globalCompositeOperation='source-over';g.clearRect(0,0,f.w,f.h); for(const[x,y,d,z,p]of A){const r=f.h*.30*z,X=f.w*.5+x*f.w*.36*sp+Math.sin(t/3000+p)*12,Y=f.h*.60+y*f.h*.27*sp;g.globalAlpha=.115*br*(1-d*.55);g.drawImage(q,X-r,Y-r,2*r,2*r)} g.globalAlpha=1;g.globalCompositeOperation='destination-out';g.filter='blur(3px)';g.drawImage(k,0,0,f.w,f.h);g.filter='none' }); },
  /* sun thrown off a mirror; you are holding it */
  mirror(m){ const M=mouse(); let x=0,y=0; loop((t,n)=>{ if(scrollY>innerHeight||M.x<-500)return; const tx=(M.x/innerWidth-.5)*-.045,ty=(M.y/innerHeight-.5)*-.035; if(Math.abs(tx-x)+Math.abs(ty-y)<.0002)return; x+=(tx-x)*.05*n; y+=(ty-y)*.05*n; Paper.glance(x,y) }) },
+ kit:{on,moves,loop,rnd,put,cut,mouse,away,puffSprite,spare,$,calm},
+ more:null, fetch(){ return this.more||=new Promise((r,j)=>{const s=document.createElement('script');s.src=MORE;s.onload=r;s.onerror=()=>{this.more=null;s.remove();j(new Error('effects not loaded'))};document.head.append(s)}) },
  off(){ undo.splice(0).forEach(f=>f()) }
 };
 })();
