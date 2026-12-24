@@ -535,7 +535,7 @@
    "object": "choc",
    "objectAlt": "two chocolates in a bowl",
    "ink": "#1b1714",
-   "garnish": "chocolate",
+   "garnish": "wrappers",
    "table": [
     28.5,
     48.4,
@@ -842,8 +842,8 @@
    "text": [
     "Various text related pieces."
    ],
-   "object": "texts",
-   "objectAlt": "a sheet of handwriting in many colours",
+   "object": "textframe",
+   "objectAlt": "a handwritten text on cloth, laced into a copper frame with blue cord",
    "ink": "#fdfaf4",
    "garnish": "writing",
    "table": [

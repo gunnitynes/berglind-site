@@ -15,7 +15,7 @@ Open `/admin/`. Every word, picture, object, colour, effect and the arrangement 
 - `assets/build.js` – turns the content into pages. The editor and `node tools/build.mjs` use the same code. Run the latter after changing anything in `assets/` or `admin/`, and pull first: the editor publishes to this repository too.
 - `assets/paper.js` – the watercolour (WebGL). `Paper.sign()` keeps the letters of a title as bare paper.
 - `assets/site.js` – behaviour: page changes, painted letters (`ABC`, `letter`), poster titles (`compose`, `title`; letters are never stretched), drifting and throwing the works.
-- `assets/garnish.js` – one effect per work: honey, chocolate, ants, steam …
+- `assets/garnish.js` – one effect per work: honey, sweet wrappers, ants, steam …
 
 Look at it: `python3 -m http.server 8811`, then http://localhost:8811
 

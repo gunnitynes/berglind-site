@@ -93,10 +93,13 @@ const tidy=()=>{ sliding.clear(); held=stroke=null };
 function fresh(){ tidy(); $$('.show .thing').forEach(t=>{t.classList.add('home-again');put(t,0,0);last.delete(t)}); P.text(null); P.flood('',innerWidth*.5,innerHeight*.4,900).then(()=>{$$('.show .thing').forEach(t=>t.classList.remove('home-again'));dress()}) }
 document.addEventListener('dragstart',e=>{if(e.target.closest('.thing'))e.preventDefault()});
 
-/* ---------- the works float: each drifts slowly round its own place, on its own clock ---------- */
-let floats=[],floating=0,ft=0; function drift(){ cancelAnimationFrame(floating); floats=[]; const pace=B.dataset.drift===undefined?1:+B.dataset.drift; if(calm||!pace||!$('.show'))return; const A=innerWidth<700?22:Math.min(70,innerWidth*.034);
-  floats=$$('.show a.thing').map((t,i)=>{ const h=k=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}, s=(.095+.055*h(1))*pace; return{t,x:(t.matches('.o-l')?0:A)*(.75+.5*h(2))*(h(3)<.5?-1:1),y:A*(.6+.45*h(4))*(h(5)<.5?-1:1),a:s,b:s*(.62+.25*h(6)),k:0,go:0} });
-  ft=0; const f=now=>{ if(!$('.show')||busy)return; const n=ft?Math.min(.05,(now-ft)/1000):0; ft=now; for(const o of floats){ const stop=held&&held.t===o.t||sliding.has(o.t)||o.t.matches(':hover,:focus-visible'); o.go+=((stop?0:1)-o.go)*Math.min(1,n*(stop?7:1.6)); if(o.go<.004)continue; o.k+=n*o.go; o.t.style.setProperty('--fx',(o.x*Math.sin(o.k*o.a*Math.PI)).toFixed(2)+'px'); o.t.style.setProperty('--fy',(o.y*Math.sin(o.k*o.b*Math.PI)).toFixed(2)+'px') } floating=requestAnimationFrame(f) }; floating=requestAnimationFrame(f) }
+/* ---------- the works float: one very slow current carries them all the same way; what leaves on one side comes back in on the other ---------- */
+let floats=[],floating=0,ft=0; function drift(){ cancelAnimationFrame(floating); floats=[]; const pace=B.dataset.drift===undefined?1:+B.dataset.drift, show=$('.show'); if(calm||!pace||!show)return;
+  const small=innerWidth<700, size=()=>{for(const o of floats){const c=$('.cut',o.t);o.l=o.t.offsetLeft+(c.offsetParent===o.t?c.offsetLeft:c.offsetLeft-o.t.offsetLeft);o.w=c.offsetWidth}};
+  floats=$$('.show a.thing').map((t,i)=>{ const h=k=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}; return{t,v:(small?1.7:3.1)*(.82+.36*h(1))*pace,s:small?0:(h(2)-.42)*.16,x:0,y:0,go:0} }); size();
+  ft=0; let seen=0; const f=now=>{ if(!$('.show')||busy)return; const n=ft?Math.min(.05,(now-ft)/1000):0; ft=now; if(now-seen>1500){seen=now;size()} const W=show.clientWidth;
+   for(const o of floats){ const mine=held&&held.t===o.t||sliding.has(o.t); o.go+=((mine||o.t.matches(':hover,:focus-visible')?0:1)-o.go)*Math.min(1,n*(o.go>.5?5:1.2)); if(o.go<.004)continue; const d=o.v*n*o.go; o.x+=d; o.y+=d*o.s; const at0=o.l+at(o.t,'--dx')+o.x; if(!mine&&at0>W+12){o.x-=W+o.w+24;o.y=0} o.t.style.setProperty('--fx',o.x.toFixed(2)+'px'); o.t.style.setProperty('--fy',o.y.toFixed(2)+'px'); o.d=(o.d||0)+d; if(o.d>o.w*.10){o.d=0;const[x,y,w]=mid($('.cut',o.t));if(x>w*.2&&x<W-w*.1)P.paint(x,y,w*.24,o.t.dataset.colour,.4)} }
+   floating=requestAnimationFrame(f) }; floating=requestAnimationFrame(f) }
 
 /* ---------- set the page ---------- */
 let laid=0; function lay(){ const pr=$('.prints'), h=document.documentElement.scrollHeight; laid=h; P.set(B.dataset.colour,pr?pr.offsetTop+Math.min(innerHeight*.26,240):0); puddles() }
