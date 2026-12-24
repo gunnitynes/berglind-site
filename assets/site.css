@@ -141,7 +141,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
  .plate{max-width:42vw;margin-top:.7rem}
  .hero,.s-under{grid-template-columns:minmax(0,1fr)!important;align-content:center;justify-items:center;gap:2.2rem;padding:5rem 0 2rem}.hero h1{order:-1;justify-self:start}.hero .script{font-size:calc(var(--fm)*1vw)}.hero .served{--mh:46svh!important;--mw:78vw!important}.o-hd3 .served{--mw:92vw!important;margin-left:-8vw!important}.o-lemon .served{--mw:48vw!important}
  .g-concrete .served .cut{width:46vw}.g-concrete .served{padding:16vw}
- .words{grid-template-columns:1fr;margin-bottom:9vh}.about .body{grid-template-columns:1fr;gap:1.6rem}
+ .words{grid-template-columns:1fr;margin-bottom:13vh}.about .body{grid-template-columns:1fr;gap:1.6rem}
  .photo .quiet{padding:6.5rem 0 2rem!important}.photo{--col:100%;padding-inline:5vw}.sheet{flex-direction:column;gap:2.2rem;margin-bottom:2.2rem}.sheet .print{flex:none;width:100%!important}
  .row{width:100%}.row.l,.row.r,.row.c{justify-self:stretch}
  .row:has(.wide+.wide),.row:has(.print+.print+.print){display:grid}
