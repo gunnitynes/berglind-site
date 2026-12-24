@@ -55,7 +55,7 @@ ${menu(up, cur)}
 
   // ---- the exhibitions: things to push about on wet paper
   const deep = Math.max(20, ...EX.map(w => w.table[1] + w.table[2] / ar(w.object))) + 7;
-  page('exhibitions/index.html', `${M.exhibitions} – ${S.name}`, X.description || `${M.exhibitions} – ${S.name}`, `<main id="main" class="table show" style="--th:${deep.toFixed(0)}vw"${E('show.heading')}><h1>${e(X.heading)}</h1><div class="tools"><p${E('show.intro')}>${e(X.intro)}</p><button id="openmenu" aria-haspopup="dialog">${e(M.index)}</button><button id="fresh">${e(M.fresh)}</button></div><div class="hang">${EX.map((w, i) => `<a class="thing${w.table[0] === 0 ? ' o-l' : ''}" href="../${w.slug}/" style="${pos(w.table)}" ${cloth(w)} aria-label="${e(english(w))}" draggable="false"${E('open.' + w.id)}>${obj(w.object, w.objectAlt, '../', i > 9)}<span class="plate"><b>${e(english(w))}</b></span></a>`).join('')}</div></main>`, null, '../', share);
+  page('exhibitions/index.html', `${M.exhibitions} – ${S.name}`, X.description || `${M.exhibitions} – ${S.name}`, `<main id="main" class="table show" style="--th:${deep.toFixed(0)}vw"${E('show.heading')}><h1>${e(X.heading)}</h1><div class="tools"><p${E('show.intro')}>${e(X.intro)}</p><button id="openmenu" aria-haspopup="dialog">${e(M.index)}</button><button id="fresh">${e(M.fresh)}</button></div>${EX.map((w, i) => `<a class="thing${w.table[0] === 0 ? ' o-l' : ''}" href="../${w.slug}/" style="${pos(w.table)}" ${cloth(w)} aria-label="${e(english(w))}" draggable="false"${E('open.' + w.id)}>${obj(w.object, w.objectAlt, '../', i > 9)}<span class="plate"><b>${e(english(w))}</b></span></a>`).join('')}</main>`, null, '../', share);
 
   // ---- one page for each work
   const SCENE = { hd3: 'under', cake: 'under', note: 'under' };

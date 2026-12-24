@@ -16,7 +16,7 @@ async function go(url,el,back){
     const src=el&&$('.cut',el)||null, r=(src||el||B).getBoundingClientRect(), from=el&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:H/2};
     const band=main.matches('.opening')&&next.matches('.show')?[el&&el.dataset.colour||'#23428f',H*.42]:null, ms=band?1500:[1150,1100,1250,1300][kind];
     // the next page lies finished under this one, and the wet edge of the paint uncovers it
-    const own=next.getAttribute('style')||''; next.classList.add('uncovering'); next.style.cssText=own+`;top:${-top}px;color:${d.ink};--ink:${d.ink};--colour:${d.colour||'#fbf8f1'}`; const uncover=edge(next,kind,from,band,true), wash=edge(main,kind,from,band,false); uncover(0); B.append(next); title(next,d.colour,d.ink); const room=next.matches('.show')&&folds(); if(room)place(hangUp(next),top); P.fold(room);
+    const own=next.getAttribute('style')||''; next.classList.add('uncovering'); next.style.cssText=own+`;top:${-top}px;color:${d.ink};--ink:${d.ink};--colour:${d.colour||'#fbf8f1'}`; const uncover=edge(next,kind,from,band,true), wash=edge(main,kind,from,band,false); uncover(0); B.append(next); title(next,d.colour,d.ink);
     const t=$('.served .cut',next); if(t)await Promise.race([t.decode().catch(()=>{}),new Promise(r=>setTimeout(r,500))]);
     $$('dialog[open]').forEach(x=>x.close()); P.text(null); $$('.fx,.pour').forEach(x=>x.classList.add('leaving')); main.classList.add('going');
     $('#nav').innerHTML=$('#nav',doc).innerHTML; B.classList.toggle('at-opening',next.matches('.opening'));
@@ -25,7 +25,7 @@ async function go(url,el,back){
     GARNISH.off(); if(!back)history.pushState({},'',url);
     document.title=doc.title; $('#menu').replaceWith($('#menu',doc)); $('meta[name=theme-color]').content=d.colour||'#fbf8f1';
     for(const k of['colour','ink'])B.dataset[k]=d[k]||''; B.style.cssText=doc.body.style.cssText;
-    herePath=location.pathname; main.remove(); next.classList.remove('uncovering'); next.style.cssText=own; $('#nav').after(next); if(room)hangUp(next); scrollTo(0,top); pointed=null; dress();
+    herePath=location.pathname; main.remove(); next.classList.remove('uncovering'); next.style.cssText=own; $('#nav').after(next); scrollTo(0,top); pointed=null; dress();
     next.tabIndex=-1; next.focus({preventScroll:true});
   }catch(e){ console.error(e); if(!back)location.href=url; else location.reload() } finally{ busy=false }
 }
@@ -61,10 +61,8 @@ addEventListener('keydown',e=>{ if($('#look').open){ if(e.key==='ArrowRight')loo
 let sx=null; $('#look').addEventListener('pointerdown',e=>sx=e.clientX); $('#look').addEventListener('pointerup',e=>{ if(sx!==null&&Math.abs(e.clientX-sx)>50)look(e.clientX<sx?1:-1); sx=null });
 
 /* ---------- the table: everything lies in its own wet paint, and paints when you drag it ---------- */
-const mid=c=>{const o=hung.get(c.closest('.thing'));if(o)return[o.l+at(o.t,'--dx')+o.x+o.w/2,o.tp+at(o.t,'--dy')+o.y+o.h/2,Math.min(o.w,o.h*1.4)];const r=c.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2+scrollY,Math.min(r.width,r.height*1.4)]};
-let eye; function puddles(){ eye&&eye.disconnect(); eye=new IntersectionObserver(l=>{ let n=0; l.forEach(e=>{ if(!e.isIntersecting)return; eye.unobserve(e.target); puddle(e.target,n++*70) }) },{rootMargin:'0px 0px -6% 0px'}); $$(folds()?'.opening a.thing':'a.thing').forEach(t=>eye.observe(t)) }
-// where on the paper is the mouse: on the walls of the room, or simply on the page
-const spotOn=e=>$('.show.folded')?P.room().wall(e.clientX,e.clientY):[e.clientX,e.clientY+scrollY];
+const mid=c=>{const r=c.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2+scrollY,Math.min(r.width,r.height*1.4)]};
+let eye; function puddles(){ eye&&eye.disconnect(); eye=new IntersectionObserver(l=>{ let n=0; l.forEach(e=>{ if(!e.isIntersecting)return; eye.unobserve(e.target); puddle(e.target,n++*70) }) },{rootMargin:'0px 0px -6% 0px'}); $$('a.thing').forEach(t=>eye.observe(t)) }
 function puddle(t,wait=0){ const [x,y,w]=mid($('.cut',t)),c=t.dataset.colour,s=parseInt(t.getAttribute('href').length)*1.7,x1=x+Math.sin(s)*w*.14,y1=y+Math.cos(s)*w*.10,x2=x+Math.sin(s*2.1)*w*.36,y2=y+Math.cos(s*1.3)*w*.30;
   if(calm){P.paint(x1,y1,w*.43,c,.72);P.paint(x2,y2,w*.18,c,.5);return}
   // the colour soaks out from under the work instead of being there at once
@@ -75,47 +73,33 @@ document.addEventListener('pointerover',e=>{ if(e.pointerType==='mouse'&&!held){
 document.addEventListener('focusin',e=>{ if(e.target.matches('.opening a.thing:focus-visible'))point(e.target) });
 let held=null,moved=false,stroke=null;
 const at=(t,k)=>parseFloat(t.style.getPropertyValue(k))||0, put=(t,x,y)=>{t.style.setProperty('--dx',x+'px');t.style.setProperty('--dy',y+'px')};
-document.addEventListener('pointerdown',e=>{ moved=false; if(e.pointerType!=='mouse'||e.button)return; const t=e.target.closest('.table .thing'); if(t){sliding.delete(t);if(t.closest('.show')){t.classList.add('hush');const back=()=>{if(held&&held.t===t)return;t.classList.remove('hush');t.removeEventListener('pointerleave',back)};t.addEventListener('pointerleave',back)}held={t,sx:e.clientX,sy:e.clientY,x:spotOn(e)[0],y:spotOn(e)[1],dx:at(t,'--dx'),dy:at(t,'--dy'),v:[]}} else if(e.target.closest('.show')&&!e.target.closest('button,a')){stroke=spotOn(e);P.paint(...stroke,innerWidth*.011,dip,.8)} });
+document.addEventListener('pointerdown',e=>{ moved=false; if(e.pointerType!=='mouse'||e.button)return; const t=e.target.closest('.table .thing'); if(t){sliding.delete(t);if(t.closest('.show')){t.classList.add('hush');const back=()=>{if(held&&held.t===t)return;t.classList.remove('hush');t.removeEventListener('pointerleave',back)};t.addEventListener('pointerleave',back)}held={t,x:e.clientX,y:e.clientY,dx:at(t,'--dx'),dy:at(t,'--dy'),v:[]}} else if(e.target.closest('.show')&&!e.target.closest('button,a')){stroke=[e.clientX,e.clientY+scrollY];P.paint(...stroke,innerWidth*.011,dip,.8)} });
 document.addEventListener('pointermove',e=>{
-  if(stroke){ const [x,y]=spotOn(e),d=Math.hypot(x-stroke[0],y-stroke[1]),r=innerWidth*Math.max(.0055,.0125-d*.00007),N=Math.ceil(d/(r*.6)); for(let i=1;i<=N;i++)P.paint(stroke[0]+(x-stroke[0])*i/N,stroke[1]+(y-stroke[1])*i/N,r,dip,.72,.8); if(N)stroke=[x,y]; return }
-  if(!held)return; const [X,Y]=spotOn(e),a=X-held.x,b=Y-held.y; if(!moved&&Math.hypot(e.clientX-held.sx,e.clientY-held.sy)<7)return; moved=true; held.t.classList.add('held'); put(held.t,held.dx+a,held.dy+b); held.v.push([e.timeStamp,X,Y]); if(held.v.length>6)held.v.shift(); trail(held.t) });
+  if(stroke){ const x=e.clientX,y=e.clientY+scrollY,d=Math.hypot(x-stroke[0],y-stroke[1]),r=innerWidth*Math.max(.0055,.0125-d*.00007),N=Math.ceil(d/(r*.6)); for(let i=1;i<=N;i++)P.paint(stroke[0]+(x-stroke[0])*i/N,stroke[1]+(y-stroke[1])*i/N,r,dip,.72,.8); if(N)stroke=[x,y]; return }
+  if(!held)return; const a=e.clientX-held.x,b=e.clientY-held.y; if(!moved&&Math.hypot(a,b)<7)return; moved=true; held.t.classList.add('held'); put(held.t,held.dx+a,held.dy+b); held.v.push([e.timeStamp,e.clientX,e.clientY]); if(held.v.length>6)held.v.shift(); trail(held.t) });
 const last=new WeakMap(); function trail(t){ const [x,y,w]=mid($('.cut',t)),q=last.get(t); if(!q||Math.hypot(x-q[0],y-q[1])>w*.10){last.set(t,[x,y]);P.paint(x,y,w*(.20+Math.random()*.10),t.dataset.colour,.62)} }
 addEventListener('pointerup',e=>{ stroke=null; if(!held)return; const{t,v}=held; t.classList.remove('held'); held=null; if(moved){ const a=v[0],b=v[v.length-1],dt=b&&b[0]-a[0]; if(!calm&&$('.show')&&dt>0&&e.timeStamp-b[0]<60)slide(t,(b[1]-a[1])/dt*16,(b[2]-a[2])/dt*16); else puddle(t) } setTimeout(()=>moved=false,0) });
-document.addEventListener('click',e=>{ if(!matchMedia('(hover:hover)').matches&&e.target.closest('.show')&&!e.target.closest('a,button')){const all=$$('.show .thing');P.paint(...spotOn(e),innerWidth*(.05+Math.random()*.05),all[Math.random()*all.length|0].dataset.colour,.8)} });
+document.addEventListener('click',e=>{ if(!matchMedia('(hover:hover)').matches&&e.target.closest('.show')&&!e.target.closest('a,button')){const all=$$('.show .thing');P.paint(e.clientX,e.clientY+scrollY,innerWidth*(.05+Math.random()*.05),all[Math.random()*all.length|0].dataset.colour,.8)} });
 // let go in mid-movement and it slides on over the wet paper, knocking the others along
 const sliding=new Map(); let going=0; const cap=v=>Math.max(-46,Math.min(46,v));
 function slide(t,vx,vy){ sliding.set(t,[cap(vx),cap(vy)]); if(!going){going=performance.now();requestAnimationFrame(glide)} }
-function glide(now){ const n=Math.min(3,(now-going)/16.7||1); going=now; const all=$$('.show .thing').map(t=>{const[x,y,w]=mid($('.cut',t));return{t,x,y,r:w*.5}}), W=$('.show.folded')?P.room().wide:innerWidth,H=document.documentElement.scrollHeight;
+function glide(now){ const n=Math.min(3,(now-going)/16.7||1); going=now; const all=$$('.show .thing').map(t=>{const[x,y,w]=mid($('.cut',t));return{t,x,y,r:w*.5}}), W=innerWidth,H=document.documentElement.scrollHeight;
   for(const o of all){ const v=sliding.get(o.t); if(!v)continue; put(o.t,at(o.t,'--dx')+v[0]*n,at(o.t,'--dy')+v[1]*n); if((o.x<o.r&&v[0]<0)||(o.x>W-o.r&&v[0]>0))v[0]*=-.6; if((o.y<o.r+70&&v[1]<0)||(o.y>H-o.r&&v[1]>0))v[1]*=-.6;
     for(const p of all){ if(p===o||held&&held.t===p.t)continue; const dx=p.x-o.x,dy=p.y-o.y,D=Math.hypot(dx,dy)||1,hit=(v[0]*dx+v[1]*dy)/D; if(D<(o.r+p.r)*.86&&hit>.6){const q=sliding.get(p.t)||[0,0];sliding.set(p.t,[q[0]+dx/D*hit*.8,q[1]+dy/D*hit*.8]);v[0]-=dx/D*hit*.8;v[1]-=dy/D*hit*.8} }
     const f=.945**n; v[0]*=f;v[1]*=f; trail(o.t); if(Math.hypot(...v)<.35){sliding.delete(o.t);puddle(o.t)} }
   if(sliding.size)requestAnimationFrame(glide); else going=0 }
 const tidy=()=>{ sliding.clear(); held=stroke=null };
 // clean paper, everything back in its place
-function fresh(){ tidy(); if(!folds()){$$('.show .thing').forEach(t=>put(t,0,0));P.text(null);P.flood('',innerWidth*.5,innerHeight*.4,900).then(dress);return}
-  cancelAnimationFrame(floating); const L=floats.map(o=>[o,at(o.t,'--dx')+o.x,at(o.t,'--dy')+o.y]),t0=performance.now(); L.forEach(([o])=>{last.delete(o.t);o.soaked=false}); const f=now=>{ const k=calm?1:Math.min(1,(now-t0)/900),e=1-k*k*(3-2*k); for(const[o,x,y]of L){put(o.t,0,0);o.x=x*e;o.y=y*e} place(floats,scrollY); if(k<1)requestAnimationFrame(f) }; requestAnimationFrame(f);
-  busy=true; P.text(null); P.flood('',innerWidth*.5,innerHeight*.4,950).then(()=>{busy=false;dress()}) }
+function fresh(){ tidy(); $$('.show .thing').forEach(t=>{t.classList.add('home-again');put(t,0,0);last.delete(t)}); P.text(null); P.flood('',innerWidth*.5,innerHeight*.4,900).then(()=>{$$('.show .thing').forEach(t=>t.classList.remove('home-again'));dress()}) }
 document.addEventListener('dragstart',e=>{if(e.target.closest('.thing'))e.preventDefault()});
 
-/* ---------- the room: two walls that meet at the middle letter of the heading. Every work hangs on its wall in true perspective and folds round the corner when it passes ---------- */
-const hung=new WeakMap(), folds=()=>P.ok&&P.wet;
-function hangUp(m){ m.classList.add('folded'); const small=innerWidth<700; const list=$$('a.thing',m).map((t,i)=>{ const h=k=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}, c=$('.cut',t); c.loading='eager'; const o={t,c,p:$('.plate',t),v:(small?1.7:3.1)*(.82+.36*h(1)),s:small?0:(h(2)-.42)*.16,x:0,y:0,go:0,k:1}; hung.set(t,o); return o }); measure(list); if(small)m.style.height=Math.max(...list.map(o=>o.tp+o.h))+innerHeight*.16+'px'; return list }
-function measure(list){ const{K,W}=P.room(0); for(const o of list){ const c=o.c,own=c.offsetParent===o.t; o.tl=o.t.offsetLeft;o.tt=o.t.offsetTop;o.bx=c.offsetLeft+(own?o.tl:0);o.tp=c.offsetTop+(own?o.tt:0);o.w=c.offsetWidth;const q=(o.bx+o.w/2)/W*2-1; o.l=(1+Math.sign(q)*Math.abs(q)**.6)*K*W/2-o.w/2; /* spread out along the walls, so they do not crowd in the corner */o.h=c.offsetHeight;o.tw=o.t.offsetWidth;o.pt=o.p.offsetTop } }
-// one work, or the part of it that hangs on one wall
-const onWall=(G,o,side)=>{ const k=o.k,x0=o.l+at(o.t,'--dx')+o.x-(k-1)*o.w/2,y0=o.tp+at(o.t,'--dy')+o.y-(k-1)*o.h/2,q=x0-G.cx,cx=G.h-o.bx,E=G.E-o.tp,w0=1-G.B*side*q,wx=-G.B*side*k; return `matrix3d(${[cx*wx+G.A*k,E*wx,0,wx,0,G.m0*k,0,0,0,0,1,0,cx*w0+G.A*q,E*w0+G.m0*(y0-G.scroll-G.E),0,w0].map(v=>+v.toFixed(6)).join()})` };
-function place(list,scroll){ const G=P.room(scroll); for(const o of list){ const x=o.l+at(o.t,'--dx')+o.x,y=o.tp+at(o.t,'--dy')+o.y,a=x-(o.k-1)*o.w/2,w=o.w*o.k, far=Math.max(Math.abs(a-G.cx),Math.abs(a+w-G.cx)), M=G.m0/Math.max(.05,1-G.B*far),top=G.E+(y-scroll-G.E)*(y-scroll<G.E?M:G.m0),low=G.E+(y+o.h-scroll-G.E)*(y+o.h-scroll<G.E?G.m0:M),out=low<-60||top>G.H+60||a>G.wide+4||a+w<-4;
-   if(out!==o.out){o.out=out;o.c.style.visibility=out?'hidden':''} if(out){if(o.twin)o.twin.style.display='none';continue}
-   const f=(G.cx-a)/w,both=f>0&&f<1; o.c.style.transform=onWall(G,o,both||f>=1?-1:1);
-   if(both){ if(!o.twin){o.twin=o.c.cloneNode();o.twin.alt='';o.twin.setAttribute('aria-hidden','true');o.twin.classList.add('twin');o.c.after(o.twin)} const s=o.twin.style,cut=(d,z)=>`linear-gradient(${d},#000 ${z}%,#0000 ${z}%)`,e=60/w; s.display='';s.left=o.bx-o.tl+'px';s.top=o.tp-o.tt+'px';s.width=o.w+'px';s.height=o.h+'px';s.transform=onWall(G,o,1);s.maskImage=s.webkitMaskImage=cut('270deg',100*(1-f)+e);o.c.style.maskImage=o.c.style.webkitMaskImage=cut('90deg',100*f+e) }
-   else if(o.both){o.twin.style.display='none';o.c.style.maskImage=o.c.style.webkitMaskImage=''} o.both=both;
-   if(o.t.matches(':hover,:focus-visible')){ const[sx,sy]=G.screen(x+o.w/2,y+o.h); o.p.style.transform=`translate(${Math.max(110,Math.min(G.W-110,sx))-o.tl-o.tw/2}px,${Math.min(G.H-74,sy)-o.tt-o.pt}px)` } } }
-/* one very slow current carries them all the same way; what leaves on one side comes back in on the other */
-let floats=[],floating=0,ft=0; function drift(){ cancelAnimationFrame(floating); floats=[]; const pace=calm?0:B.dataset.drift===undefined?1:+B.dataset.drift, show=$('.show'); if(!show||!folds())return;
-  floats=hangUp(show); ft=0; let seen=0; const f=now=>{ if(!$('.show')||busy)return; const n=ft?Math.min(.05,(now-ft)/1000):0; ft=now; if(now-seen>1500){seen=now;measure(floats)} const W=P.room().wide;
-   for(const o of floats){ const mine=held&&held.t===o.t||sliding.has(o.t),over=o.t.matches(':hover,:focus-visible'); o.go+=((mine||over?0:1)-o.go)*Math.min(1,n*(o.go>.5?5:1.2)); o.k+=((over||mine?1.07:1)-o.k)*(calm?1:1-Math.exp(-n*7)); const d=o.v*pace*n*o.go; o.x+=d; o.y+=d*o.s; if(pace&&!mine&&!over&&o.l+at(o.t,'--dx')+o.x>W+12){o.x-=W+o.w+24;o.y=0} o.d=(o.d||0)+d; if(o.d>o.w*.10){o.d=0;const[x,y,w]=mid(o.c);if(x>w*.2&&x<W-w*.1)P.paint(x,y,w*.24,o.t.dataset.colour,.4)} }
-   place(floats,scrollY); let late=0; for(const o of floats)if(!o.out&&!o.soaked){o.soaked=true;puddle(o.t,late++*70)}
+/* ---------- the works float: one very slow current carries them all the same way; what leaves on one side comes back in on the other ---------- */
+let floats=[],floating=0,ft=0; function drift(){ cancelAnimationFrame(floating); floats=[]; const pace=B.dataset.drift===undefined?1:+B.dataset.drift, show=$('.show'); if(calm||!pace||!show)return;
+  const small=innerWidth<700, size=()=>{for(const o of floats){const c=$('.cut',o.t);o.l=o.t.offsetLeft+(c.offsetParent===o.t?c.offsetLeft:c.offsetLeft-o.t.offsetLeft);o.w=c.offsetWidth}};
+  floats=$$('.show a.thing').map((t,i)=>{ const h=k=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}; return{t,v:(small?1.7:3.1)*(.82+.36*h(1))*pace,s:small?0:(h(2)-.42)*.16,x:0,y:0,go:0} }); size();
+  ft=0; let seen=0; const f=now=>{ if(!$('.show')||busy)return; const n=ft?Math.min(.05,(now-ft)/1000):0; ft=now; if(now-seen>1500){seen=now;size()} const W=show.clientWidth;
+   for(const o of floats){ const mine=held&&held.t===o.t||sliding.has(o.t); o.go+=((mine||o.t.matches(':hover,:focus-visible')?0:1)-o.go)*Math.min(1,n*(o.go>.5?5:1.2)); if(o.go<.004)continue; const d=o.v*n*o.go; o.x+=d; o.y+=d*o.s; const at0=o.l+at(o.t,'--dx')+o.x; if(!mine&&at0>W+12){o.x-=W+o.w+24;o.y=0} o.t.style.setProperty('--fx',o.x.toFixed(2)+'px'); o.t.style.setProperty('--fy',o.y.toFixed(2)+'px'); o.d=(o.d||0)+d; if(o.d>o.w*.10){o.d=0;const[x,y,w]=mid($('.cut',o.t));if(x>w*.2&&x<W-w*.1)P.paint(x,y,w*.24,o.t.dataset.colour,.4)} }
    floating=requestAnimationFrame(f) }; floating=requestAnimationFrame(f) }
-document.addEventListener('focusin',e=>{ const o=e.target.matches&&e.target.matches('.show a.thing:focus-visible')&&hung.get(e.target); if(o)scrollTo({top:o.tp+at(o.t,'--dy')+o.y+o.h/2-innerHeight*.45,behavior:calm?'auto':'smooth'}) });
 
 /* ---------- set the page ---------- */
 let laid=0; function lay(){ const pr=$('.prints'), h=document.documentElement.scrollHeight; laid=h; P.set(B.dataset.colour,pr?pr.offsetTop+Math.min(innerHeight*.26,240):0); puddles() }
@@ -150,11 +134,6 @@ function letter(){ const W=document.documentElement.clientWidth,H=innerHeight,ph
     const{t,lines}=best; brush(lines.map((l,i)=>[l,m,(ph?92:Math.max(84,H*.112))+i*t*1.44,wide(l)*t*.98,t,RUN[i%3]]),1200,.116,'far') }
   else if($('.opening')){ if(ph){const t=Math.min(W*.215,H*.108),p=t*1.34,y=92;brush([['BERGLIND',m,y,full,t,RUN[0]],['ERNA',W*.26,y+p,W*.69,t,RUN[1]],['TRYGGVA',m,y+2*p,full,t,RUN[2],0,.5],['DÓTTIR',W*.17,y+3*p,W*.78,t,RUN[2],.5,1]],1150,.115,'far')}
     else{const t=Math.min(W*.125,H*.205),y=Math.max(84,H*.112);brush([['BERGLIND',m,y,full*.595,t,RUN[0]],['ERNA',m+full*.665,y,full*.335,t,RUN[1]],['TRYGGVADÓTTIR',m,y+t*1.47,full,t*.92,RUN[2]]],1250,.118,'far')} }
-  else if($('.show.folded')){ const run=[...RUN[2]].reverse(),G=P.room(0),fat=ph?.105:.094,gap=.54,L=[...says].length>14&&says.includes(' ')?(()=>{const w=says.split(' '),c=Math.ceil(w.length/2);return[w.slice(0,c).join(' '),w.slice(c).join(' ')]})():[says];
-    // it starts far out on the left wall, runs into the corner and ends a little way along the other one
-    const rows=L.map(l=>{ const g=[...l],n=Math.max(1,Math.round(g.length*.82)),left=g.slice(0,n).reduce((s,c)=>s+ABC[c][0]+gap,0)-gap/2; return{l,left,tot:wide(l)-gap} }), start=G.wall(W*(ph?.05:.04),0)[0], room=G.cx-start;
-    const sx=Math.min(room/(Math.max(...rows.map(r=>r.left))+.2),H*.17), t=Math.min(sx*(ph?1.45:1.22),H*.2), top=G.E-(G.E-(ph?122:92))/(G.S*.96);
-    brush(rows.map((r,i)=>{ let span=r.tot*sx; for(let n=0;n<4;n++)span=r.tot*sx+2*Math.min(span/(r.tot+.24),t)*fat; const R=(span-r.tot*sx)/2; return[r.l,G.cx-r.left*sx-R,top+i*t*1.42,span,t,run] }),950,fat,ph?null:'near') }
   else { const run=[...RUN[2]].reverse(),y=ph?88:W*.028+72,room=ph?full:W*.56,ws=says.split(' '); let two=null; if(wide(says)>15&&ws.length>1){let cut=1,low=1e9;for(let i=1;i<ws.length;i++){const d=Math.abs(wide(ws.slice(0,i).join(' '))-wide(ws.slice(i).join(' ')));if(d<low){low=d;cut=i}}two=[ws.slice(0,cut).join(' '),ws.slice(cut).join(' ')]}
     const lines=two||[says],t=Math.min((ph?W*.15:W*.082)*(two?.58:1),room/Math.max(...lines.map(l=>wide(l)))*1.45); brush(lines.map((l,i)=>[l,m,y+i*t*1.42,Math.min(room,wide(l)*t*.89),t,run]),950,ph?.105:.094,ph?null:'near') } }
 /* ---------- titles of the works: a poster in bare paper. The letters are masked off, the wash flows round them, and the thing itself lies on top ---------- */
@@ -184,7 +163,7 @@ let was=null; if(!calm)addEventListener('pointermove',e=>{ const k=sheet; if(!k|
   for(let i=1;i<=n;i++){ const X=a[0]+(x-a[0])*i/n,Y=a[1]+(y-a[1])*i/n,u=(X-k.x)*k.d,v=(Y-k.y)*k.d; if(u<0||v<0||u>=k.w||v>=k.h||k.g.getImageData(u|0,v|0,1,1).data[0]<100)continue; P.paint(X,Y,k.r*(1+.16*Math.sin((X+Y)*.03)+.08*Math.random()),hue(k.col,Math.min(.99,Math.max(0,u/k.w+.12*Math.sin(Y*.02)))),.30,1) } was=[x,y] },{passive:true});
 document.documentElement.classList.toggle('painted',P.wet);
 
-function dress(){ const m=$('#main'),g=m.dataset.garnish; B.classList.toggle('at-opening',!!$('.opening')); tidy(); P.fold($('.show')&&folds()); drift(); lay(); cancelAnimationFrame(sign); if(isHome()&&P.wet)letter(); if(g&&GARNISH[g])try{GARNISH[g](m)}catch(e){console.error(e)} }
+function dress(){ const m=$('#main'),g=m.dataset.garnish; B.classList.toggle('at-opening',!!$('.opening')); tidy(); lay(); drift(); cancelAnimationFrame(sign); if(isHome()&&P.wet)letter(); if(g&&GARNISH[g])try{GARNISH[g](m)}catch(e){console.error(e)} }
 let rt,rw=innerWidth,rh=innerHeight; addEventListener('resize',()=>{ if(innerWidth===rw&&Math.abs(innerHeight-rh)<rh*.25)return; rw=innerWidth;rh=innerHeight; clearTimeout(rt);rt=setTimeout(()=>{P.resize();GARNISH.off();$$('.fx,.pour,.hint,.dollop').forEach(x=>x.remove());title($('#main'),B.dataset.colour,B.dataset.ink);dress()},250)});
 $$('link[rel=icon]').forEach(l=>l.href=l.href); Promise.all([document.fonts.ready,faceReady]).then(()=>isHome()||calm||!P.ok||!$('.served')?(title($('#main'),B.dataset.colour,B.dataset.ink),$('#main').classList.remove('first'),dress()):(title($('#main'),B.dataset.colour,B.dataset.ink),firstCourse()));
 })();
